@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ڕا و پێشنیار • دیزاین و شێوازی گشتی</title>
+  <style>
+    :root {
+      --bg-grad-1: #eef2ff;
+      --bg-grad-2: #f8fafc;
+      --bg-grad-3: #f3e8ff;
+      --card: rgba(255, 255, 255, 0.94);
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #059669;
+      --success-hover: #047857;
+      --danger: #e11d48;
+      --star: #fbbf24;
+      --shadow: 0 20px 45px -15px rgba(15, 23, 42, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 32px 16px;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top right, var(--bg-grad-3), transparent 45%),
+        radial-gradient(circle at bottom left, var(--bg-grad-1), transparent 50%),
+        var(--bg-grad-2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 580px;
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      border-radius: 24px;
+      padding: 32px 26px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .header-box {
+      text-align: center;
+      margin-bottom: 26px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    p.subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+      line-height: 1.65;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: #1e293b;
+    }
+
+    .hint {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 400;
+      margin-top: -4px;
+      margin-bottom: 8px;
+    }
+
+    .rating-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .stars {
+      display: flex;
+      flex-direction: row-reverse;
+      gap: 6px;
+    }
+
+    .stars input {
+      display: none;
+    }
+
+    .stars label {
+      font-size: 2.1rem;
+      line-height: 1;
+      color: #cbd5e1;
+      cursor: pointer;
+      margin: 0;
+      transition: transform 0.15s ease, color 0.15s ease;
+    }
+
+    .stars label:hover {
+      transform: scale(1.12);
+    }
+
+    .stars input:checked ~ label,
+    .stars label:hover,
+    .stars label:hover ~ label {
+      color: var(--star);
+    }
+
+    textarea,
+    input[type="password"] {
+      width: 100%;
+      padding: 13px 15px;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      background: #ffffff;
+      color: var(--text);
+    }
+
+    textarea:focus,
+    input[type="password"]:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.12);
+    }
+
+    textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px 18px;
+      border: none;
+      border-radius: 14px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    button:hover {
+      background: var(--primary-hover);
+    }
+
+    button:active {
+      transform: scale(0.99);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #1e293b;
+      margin-top: 10px;
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .btn-copy {
+      background: var(--success);
+      margin-bottom: 10px;
+    }
+
+    .btn-copy:hover {
+      background: var(--success-hover);
+    }
+
+    .status-msg {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      text-align: center;
+      font-weight: 600;
+      font-size: 0.92rem;
+      display: none;
+    }
+
+    .status-success {
+      background: #d1fae5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+
+    .status-error {
+      background: #ffe4e6;
+      color: #9f1239;
+      border: 1px solid #fecdd3;
+    }
+
+    .footer-link {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid #f1f5f9;
+      text-align: center;
+    }
+
+    .footer-link a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+
+    .footer-link a:hover {
+      color: var(--primary);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .feedback-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .feedback-item {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      line-height: 1.65;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03);
+    }
+
+    .feedback-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .feedback-badge {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .feedback-field {
+      margin-bottom: 8px;
+      font-size: 0.93rem;
+    }
+
+    .feedback-field:last-child {
+      margin-bottom: 0;
+    }
+
+    .feedback-field strong {
+      color: #0f172a;
+    }
+
+    .change-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. PUBLIC FEEDBACK FORM -->
+  <div id="publicView" class="container">
+    <div class="header-box">
+      <span class="badge">دیزاین و شێوازی گشتی</span>
+      <h1>ڕا و پێشنیارەکانتان</h1>
+      <p class="subtitle">بۆچوونی ئێوە دەربارەی دیزاین و شێوازی گشتی زۆر گرنگە. پەیامەکان پارێزراون و تەنها ئەدمینەکان دەتوانن بیانبینن.</p>
+    </div>
+
+    <form id="feedbackForm">
+      <div class="form-group">
+        <label>هەڵسەنگاندنی دیزاین (١ تا ٥ ئەستێرە)</label>
+        <div class="rating-card">
+          <span style="font-size: 0.88rem; color: var(--muted);">ئاستی جوانی دیزاین:</span>
+          <div class="stars">
+            <input type="radio" name="rating" id="star5" value="5" required /><label for="star5">★</label>
+            <input type="radio" name="rating" id="star4" value="4" /><label for="star4">★</label>
+            <input type="radio" name="rating" id="star3" value="3" /><label for="star3">★</label>
+            <input type="radio" name="rating" id="star2" value="2" /><label for="star2">★</label>
+            <input type="radio" name="rating" id="star1" value="1" /><label for="star1">★</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>ڕات چییە دەربارەی دیزاین و ڕەنگەکان؟</label>
+        <textarea id="designNotes" placeholder="بۆچوونت لەسەر ڕەنگ، فۆنت، سێبەر و ڕێکخستنی پەڕەکە بنووسە..." required></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>شێوازی گشتی و پێشنیاری تر</label>
+        <textarea id="overallNotes" placeholder="شێوازی گشتی چۆن دەبینیت و چ پێشنیارێکت هەیە؟" required></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>داواکاری گۆڕانکاری یان ڕاپۆرتکردنی هەڵە</label>
+        <span class="hint">ئەگەر دەتەوێت شتێک بگۆڕدرێت یان هەڵەیەکی دیزاین/نووسین هەبووە لێرە بینووسە (ئارەزوومەندانە).</span>
+        <textarea id="changeOrError" placeholder="بۆ نموونە: گۆڕینی ڕەنگێک، ڕێکخستنی بەشێک، یان هەڵەیەک کە بینیت..."></textarea>
+      </div>
+
+      <button type="submit" id="submitBtn">ناردنی ڕا و پێشنیار</button>
+      <div id="formStatus" class="status-msg"></div>
+    </form>
+
+    <div class="footer-link">
+      <a id="openAdminLogin">بینینی پێشنیارەکان • تایبەت بە ئەدمینەکان</a>
+    </div>
+  </div>
+
+  <!-- 2. ADMIN PASSWORD VIEW -->
+  <div id="loginView" class="container hidden">
+    <div class="header-box">
+      <span class="badge">بەشی ئەدمینەکان</span>
+      <h1>چوونەژوورەوەی ئەدمینەکان</h1>
+      <p class="subtitle">تکایە کۆدی تایبەت بنووسە بۆ کردنەوەی پەڕەی پێشنیارەکان</p>
+    </div>
+
+    <div class="form-group">
+      <label>کۆدی ئەدمین</label>
+      <input type="password" id="adminCodeInput" placeholder="کۆدەکە بنووسە..." inputmode="numeric" />
+    </div>
+
+    <button id="verifyCodeBtn">کردنەوەی پەڕە</button>
+    <button type="button" id="backToFormFromLogin" class="btn-secondary">گەڕانەوە بۆ فۆڕمەکە</button>
+    <div id="loginStatus" class="status-msg status-error">کۆدی ئەدمین هەڵەیە!</div>
+  </div>
+
+  <!-- 3. ADMIN DASHBOARD -->
+  <div id="adminView" class="container hidden">
+    <div class="header-box">
+      <span class="badge">داشبۆردی ئەدمینەکان</span>
+      <h1>پێشنیارە تۆمارکراوەکان (<span id="feedbackCount">0</span>)</h1>
+      <p class="subtitle">هەموو ڕا، گۆڕانکاری و هەڵە تۆمارکراوەکان لێرەن.</p>
+    </div>
+
+    <button id="copyAllBtn" class="btn-copy">کۆپیکردنی هەموو پەڕەکە</button>
+    <button type="button" id="backToFormFromAdmin" class="btn-secondary">گەڕانەوە بۆ فۆڕمەکە</button>
+
+    <div id="copyStatus" class="status-msg status-success">هەموو پەڕەکە بە سەرکەوتوویی کۆپی کرا!</div>
+    <div id="feedbackList" class="feedback-list"></div>
+  </div>
+
+  <!-- Supabase JS Client -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    // =========================================================================
+    // 1. SUPABASE CONFIGURATION
+    // =========================================================================
+    const SUPABASE_URL = "https://efgueganwiehnnwjsmys.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_TjB3ENNdK2lqYp4VFuPEmQ_0JMaM6_s";
+    const ADMIN_CODE = "83830813";
+
+    const isSupabaseConfigured = !SUPABASE_URL.includes("YOUR_PROJECT_ID");
+    const db = isSupabaseConfigured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+    const publicView = document.getElementById("publicView");
+    const loginView = document.getElementById("loginView");
+    const adminView = document.getElementById("adminView");
+
+    const feedbackForm = document.getElementById("feedbackForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const formStatus = document.getElementById("formStatus");
+
+    const adminCodeInput = document.getElementById("adminCodeInput");
+    const loginStatus = document.getElementById("loginStatus");
+    const feedbackList = document.getElementById("feedbackList");
+    const feedbackCount = document.getElementById("feedbackCount");
+    const copyStatus = document.getElementById("copyStatus");
+
+    let loadedFeedbacks = [];
+
+    document.getElementById("openAdminLogin").addEventListener("click", () => {
+      publicView.classList.add("hidden");
+      loginView.classList.remove("hidden");
+      loginStatus.style.display = "none";
+      adminCodeInput.value = "";
+      adminCodeInput.focus();
+    });
+
+    document.getElementById("backToFormFromLogin").addEventListener("click", () => {
+      loginView.classList.add("hidden");
+      publicView.classList.remove("hidden");
+    });
+
+    document.getElementById("backToFormFromAdmin").addEventListener("click", () => {
+      adminView.classList.add("hidden");
+      publicView.classList.remove("hidden");
+    });
+
+    feedbackForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      submitBtn.disabled = true;
+      submitBtn.textContent = "لە کاتی ناردندایە...";
+      formStatus.style.display = "none";
+
+      const ratingEl = document.querySelector('input[name="rating"]:checked');
+      const payload = {
+        design_rating: ratingEl ? parseInt(ratingEl.value, 10) : 5,
+        design_notes: document.getElementById("designNotes").value.trim(),
+        overall_notes: document.getElementById("overallNotes").value.trim(),
+        change_or_error: document.getElementById("changeOrError").value.trim() || "هیچ گۆڕانکاری یان هەڵەیەک تۆمار نەکراوە",
+        created_at: new Date().toISOString()
+      };
+
+      try {
+        if (isSupabaseConfigured) {
+          const { error } = await db.from("feedback").insert([
+            {
+              design_rating: payload.design_rating,
+              design_notes: payload.design_notes,
+              overall_notes: payload.overall_notes,
+              change_or_error: payload.change_or_error
+            }
+          ]);
+          if (error) throw error;
+        } else {
+          const existing = JSON.parse(localStorage.getItem("local_feedbacks_v2") || "[]");
+          existing.unshift(payload);
+          localStorage.setItem("local_feedbacks_v2", JSON.stringify(existing));
+        }
+
+        feedbackForm.reset();
+        formStatus.className = "status-msg status-success";
+        formStatus.textContent = "سوپاس! ڕا و پێشنیارەکەت بە سەرکەوتوویی نێردرا.";
+        formStatus.style.display = "block";
+      } catch (err) {
+        formStatus.className = "status-msg status-error";
+        formStatus.textContent = "هەڵەیەک ڕوویدا لە کاتی ناردن، تکایە دووبارە هەوڵبدەرەوە.";
+        formStatus.style.display = "block";
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "ناردنی ڕا و پێشنیار";
+      }
+    });
+
+    async function handleAdminLogin() {
+      const enteredCode = adminCodeInput.value.trim();
+
+      if (enteredCode !== ADMIN_CODE) {
+        loginStatus.style.display = "block";
+        return;
+      }
+
+      loginStatus.style.display = "none";
+
+      try {
+        if (isSupabaseConfigured) {
+          const { data, error } = await db.rpc("get_feedback_with_code", {
+            secret_code: enteredCode
+          });
+          if (error) throw error;
+          loadedFeedbacks = data || [];
+        } else {
+          loadedFeedbacks = JSON.parse(localStorage.getItem("local_feedbacks_v2") || "[]");
+        }
+
+        renderFeedbacks(loadedFeedbacks);
+        loginView.classList.add("hidden");
+        adminView.classList.remove("hidden");
+      } catch (err) {
+        loginStatus.textContent = "کێشەیەک هەیە لە وەرگرتنی داتاکان.";
+        loginStatus.style.display = "block";
+      }
+    }
+
+    document.getElementById("verifyCodeBtn").addEventListener("click", handleAdminLogin);
+    adminCodeInput.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") handleAdminLogin();
+    });
+
+    function renderFeedbacks(items) {
+      feedbackCount.textContent = items.length;
+      feedbackList.innerHTML = "";
+
+      if (items.length === 0) {
+        feedbackList.innerHTML = `<p style="text-align:center; color:#64748b;">هیچ پێشنیارێک تۆمار نەکراوە تا ئێستا.</p>`;
+        return;
+      }
+
+      items.forEach((item, index) => {
+        const dateStr = new Date(item.created_at).toLocaleString("ku-IQ");
+        const stars = "★".repeat(item.design_rating) + "☆".repeat(5 - item.design_rating);
+        const changeText = item.change_or_error || "هیچ گۆڕانکاری یان هەڵەیەک تۆمار نەکراوە";
+
+        const card = document.createElement("div");
+        card.className = "feedback-item";
+        card.innerHTML = `
+          <div class="feedback-meta">
+            <span class="feedback-badge">#${items.length - index}</span>
+            <span>${dateStr}</span>
+          </div>
+          <div class="feedback-field"><strong>هەڵسەنگاندنی دیزاین:</strong> <span style="color:#f59e0b;">${stars}</span> (${item.design_rating}/5)</div>
+          <div class="feedback-field"><strong>دیزاین و ڕەنگەکان:</strong> ${escapeHTML(item.design_notes)}</div>
+          <div class="feedback-field"><strong>شێوازی گشتی:</strong> ${escapeHTML(item.overall_notes)}</div>
+          <div class="feedback-field change-box"><strong>گۆڕانکاری یان هەڵە:</strong> ${escapeHTML(changeText)}</div>
+        `;
+        feedbackList.appendChild(card);
+      });
+    }
+
+    document.getElementById("copyAllBtn").addEventListener("click", async () => {
+      if (loadedFeedbacks.length === 0) return;
+
+      const formattedText = loadedFeedbacks.map((item, idx) => {
+        const dateStr = new Date(item.created_at).toLocaleString("ku-IQ");
+        return [
+          `=== پێشنیاری #${loadedFeedbacks.length - idx} ===`,
+          `بەروار: ${dateStr}`,
+          `ئەستێرەی دیزاین: ${item.design_rating}/5`,
+          `دیزاین و ڕەنگەکان: ${item.design_notes}`,
+          `شێوازی گشتی: ${item.overall_notes}`,
+          `گۆڕانکاری یان هەڵە: ${item.change_or_error || "هیچ گۆڕانکاری یان هەڵەیەک تۆمار نەکراوە"}`
+        ].join("\n");
+      }).join("\n\n");
+
+      try {
+        await navigator.clipboard.writeText(formattedText);
+        copyStatus.style.display = "block";
+        setTimeout(() => { copyStatus.style.display = "none"; }, 3000);
+      } catch (err) {
+        alert("نەتوانرا کۆپی بکرێت، تکایە دەستییانە کۆپی بکە.");
+      }
+    });
+
+    function escapeHTML(str) {
+      if (!str) return "";
+      return str.replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+  </script>
+</body>
+</html>
