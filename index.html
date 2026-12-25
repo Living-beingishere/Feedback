@@ -105,6 +105,14 @@
       margin-bottom: 8px;
     }
 
+    .field-warn {
+      display: none;
+      margin-top: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--danger);
+    }
+
     .rating-card {
       background: #f8fafc;
       border: 1px solid var(--border);
@@ -345,18 +353,23 @@
 
       <div class="form-group">
         <label>ڕات چییە دەربارەی دیزاین و ڕەنگەکان؟</label>
-        <textarea id="designNotes" placeholder="بۆچوونت لەسەر ڕەنگ، فۆنت، سێبەر و ڕێکخستنی پەڕەکە بنووسە..." required></textarea>
+        <span class="hint">تەنها بە نووسینی کوردی ڕێگەپێدراوە.</span>
+        <textarea id="designNotes" lang="ckb" dir="rtl" placeholder="بۆچوونت لەسەر ڕەنگ، فۆنت، سێبەر و ڕێکخستنی پەڕەکە بنووسە..." required></textarea>
+        <div id="designWarn" class="field-warn">تەنها نووسینی کوردی ڕێگەپێدراوە!</div>
       </div>
 
       <div class="form-group">
         <label>شێوازی گشتی و پێشنیاری تر</label>
-        <textarea id="overallNotes" placeholder="شێوازی گشتی چۆن دەبینیت و چ پێشنیارێکت هەیە؟" required></textarea>
+        <span class="hint">تەنها بە نووسینی کوردی ڕێگەپێدراوە.</span>
+        <textarea id="overallNotes" lang="ckb" dir="rtl" placeholder="شێوازی گشتی چۆن دەبینیت و چ پێشنیارێکت هەیە؟" required></textarea>
+        <div id="overallWarn" class="field-warn">تەنها نووسینی کوردی ڕێگەپێدراوە!</div>
       </div>
 
       <div class="form-group">
         <label>داواکاری گۆڕانکاری یان ڕاپۆرتکردنی هەڵە</label>
-        <span class="hint">ئەگەر دەتەوێت شتێک بگۆڕدرێت یان هەڵەیەکی دیزاین/نووسین هەبووە لێرە بینووسە (ئارەزوومەندانە).</span>
-        <textarea id="changeOrError" placeholder="بۆ نموونە: گۆڕینی ڕەنگێک، ڕێکخستنی بەشێک، یان هەڵەیەک کە بینیت..."></textarea>
+        <span class="hint">ئەگەر دەتەوێت شتێک بگۆڕدرێت یان هەڵەیەکی دیزاین/نووسین هەبووە لێرە بینووسە (تەنها کوردی، ئارەزوومەندانە).</span>
+        <textarea id="changeOrError" lang="ckb" dir="rtl" placeholder="بۆ نموونە: گۆڕینی ڕەنگێک، ڕێکخستنی بەشێک، یان هەڵەیەک کە بینیت..."></textarea>
+        <div id="changeWarn" class="field-warn">تەنها نووسینی کوردی ڕێگەپێدراوە!</div>
       </div>
 
       <button type="submit" id="submitBtn">ناردنی ڕا و پێشنیار</button>
@@ -407,7 +420,7 @@
     // =========================================================================
     // 1. SUPABASE CONFIGURATION
     // =========================================================================
-    const SUPABASE_URL = "https://efgueganwiehnnwjsmys.supabase.co";
+    const SUPABASE_URL = "https://efgueganwiehnnwjsmys.supabase.co/rest/v1/";
     const SUPABASE_ANON_KEY = "sb_publishable_TjB3ENNdK2lqYp4VFuPEmQ_0JMaM6_s";
     const ADMIN_CODE = "83830813";
 
@@ -430,6 +443,36 @@
 
     let loadedFeedbacks = [];
 
+    // Kurdish-only text filter (Arabic/Kurdish Unicode blocks + digits + punctuation + whitespace)
+    const KURDISH_ALLOWED_RE = /[^\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF\u0660-\u0669\u06F0-\u06F90-9\s،؛؟.ـ!٪\-()]/g;
+    const KURDISH_HAS_LETTER_RE = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/;
+
+    function attachKurdishOnly(textareaId, warnId) {
+      const el = document.getElementById(textareaId);
+      const warn = document.getElementById(warnId);
+      let warnTimer = null;
+
+      function showWarn() {
+        warn.style.display = "block";
+        clearTimeout(warnTimer);
+        warnTimer = setTimeout(() => { warn.style.display = "none"; }, 2200);
+      }
+
+      el.addEventListener("input", () => {
+        const cleaned = el.value.replace(KURDISH_ALLOWED_RE, "");
+        if (cleaned !== el.value) {
+          el.value = cleaned;
+          showWarn();
+        } else {
+          warn.style.display = "none";
+        }
+      });
+    }
+
+    attachKurdishOnly("designNotes", "designWarn");
+    attachKurdishOnly("overallNotes", "overallWarn");
+    attachKurdishOnly("changeOrError", "changeWarn");
+
     document.getElementById("openAdminLogin").addEventListener("click", () => {
       publicView.classList.add("hidden");
       loginView.classList.remove("hidden");
@@ -450,16 +493,28 @@
 
     feedbackForm.addEventListener("submit", async (e) => {
       e.preventDefault();
+      formStatus.style.display = "none";
+
+      const designNotes = document.getElementById("designNotes").value.replace(KURDISH_ALLOWED_RE, "").trim();
+      const overallNotes = document.getElementById("overallNotes").value.replace(KURDISH_ALLOWED_RE, "").trim();
+      const changeOrErrorRaw = document.getElementById("changeOrError").value.replace(KURDISH_ALLOWED_RE, "").trim();
+
+      if (!KURDISH_HAS_LETTER_RE.test(designNotes) || !KURDISH_HAS_LETTER_RE.test(overallNotes)) {
+        formStatus.className = "status-msg status-error";
+        formStatus.textContent = "تکایە هەردوو بەشی ڕا و شێوازی گشتی بە کوردی بنووسە.";
+        formStatus.style.display = "block";
+        return;
+      }
+
       submitBtn.disabled = true;
       submitBtn.textContent = "لە کاتی ناردندایە...";
-      formStatus.style.display = "none";
 
       const ratingEl = document.querySelector('input[name="rating"]:checked');
       const payload = {
         design_rating: ratingEl ? parseInt(ratingEl.value, 10) : 5,
-        design_notes: document.getElementById("designNotes").value.trim(),
-        overall_notes: document.getElementById("overallNotes").value.trim(),
-        change_or_error: document.getElementById("changeOrError").value.trim() || "هیچ گۆڕانکاری یان هەڵەیەک تۆمار نەکراوە",
+        design_notes: designNotes,
+        overall_notes: overallNotes,
+        change_or_error: changeOrErrorRaw || "هیچ گۆڕانکاری یان هەڵەیەک تۆمار نەکراوە",
         created_at: new Date().toISOString()
       };
 
